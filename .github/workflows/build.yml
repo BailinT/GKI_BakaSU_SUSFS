@@ -664,7 +664,16 @@ jobs:
             echo "KSU_LATEST_COMMIT_DATE=$KSU_LATEST_COMMIT_DATE" >> "$GITHUB_ENV"
             echo "KSU 仓库最新提交日期: $KSU_LATEST_COMMIT_DATE"
             # 10-24: main@35248 删除了 selinux_hide.c 的 fake_state 定义（<6.6 段），susfs 内核补丁仍引用 → undefined symbol。补回定义（≥6.6 由 #if 隔离）。
-            grep -q '^struct selinux_state fake_state;' KernelSU/kernel/feature/selinux_hide.c || printf '\n#if LINUX_VERSION_CODE < KERNEL_VERSION(6, 6, 0)\nstruct selinux_state fake_state;\n#endif\n' >> KernelSU/kernel/feature/selinux_hide.c
+            # 11-22: main@35282 把 selinux_hide.c 挪到 feature/selinux_hide/selinux_hide.c，兼容新旧两种路径。
+            SH_C=""
+            [ -f KernelSU/kernel/feature/selinux_hide.c ] && SH_C="KernelSU/kernel/feature/selinux_hide.c"
+            [ -f KernelSU/kernel/feature/selinux_hide/selinux_hide.c ] && SH_C="KernelSU/kernel/feature/selinux_hide/selinux_hide.c"
+            if [ -n "$SH_C" ]; then
+              grep -q '^struct selinux_state fake_state;' "$SH_C" || printf '\n#if LINUX_VERSION_CODE < KERNEL_VERSION(6, 6, 0)\nstruct selinux_state fake_state;\n#endif\n' >> "$SH_C"
+              echo "fake_state 补回完成: $SH_C"
+            else
+              echo "未找到 selinux_hide.c，跳过 fake_state 补回"
+            fi
           else
             echo "::error::BakaSU 安装后缺少 KernelSU 仓库"
             exit 1
@@ -1018,6 +1027,12 @@ jobs:
         working-directory: ${{ env.KERNEL_ROOT }}/KernelSU/kernel
         run: |
           set -euo pipefail
+          # 11-22: main@35282 把 setprocattr 处理函数从 selinux_hide.c 挪到 selinux_hide_auto.c，
+          # 老补丁目标文件不存在 → 打不上。此处仅在新 KSU 上跳过（纯净 35282 探针）；老 KSU 照旧打。
+          if [ ! -f feature/selinux_hide.c ]; then
+            echo "selinux_hide.c 不存在（新 KSU 已重构），跳过恒时化补丁"
+            exit 0
+          fi
           wget -qO /tmp/selinux_setprocattr_ct.patch --header="Authorization: token $GH_TOKEN" "https://raw.githubusercontent.com/${{ github.repository }}/${{ github.ref_name }}/patches/selinux_setprocattr_ct.patch"
           patch -p2 -F 3 --follow-symlinks < /tmp/selinux_setprocattr_ct.patch
           grep -q 'ct_skip' feature/selinux_hide.c
