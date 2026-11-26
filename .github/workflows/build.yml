@@ -691,6 +691,11 @@ jobs:
           cp $SUSFS4KSU/kernel_patches/fs/* ./common/fs/
           cp $SUSFS4KSU/kernel_patches/include/linux/* ./common/include/linux/
 
+          # SUSFS seqno 修复: 固定 susfs_security_compute_av_user() 里 avd->seqno=1,
+          # 消除 /selinux/access 暴露真实策略代数的检测点(参考 LingLuo17 d1160776)。
+          # 注意 cwd=KERNEL_ROOT, 脚本在 checkout 根目录, 必须用 $GITHUB_WORKSPACE 绝对路径。
+          python3 "$GITHUB_WORKSPACE/scripts/susfs_seqno_fix.py" ./common/security/selinux/ss/services.c ./common/security/selinux/hooks.c || { echo "::error::SUSFS seqno 修复失败"; exit 1; }
+
           case "${{ inputs.ksu_variant }}" in
             "Official")
               cd ./KernelSU
