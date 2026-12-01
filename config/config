@@ -17,13 +17,13 @@ custom=true
 
 # ==================== SUSFS 各分支的 commit hash ====================
 # 仅当 custom=true 时生效
-gki-android12-5.10=784ac9e6fd49bb02499b5b60c57ccc9d0c680204
-gki-android13-5.15=c1d1da42b74771944207ec45aaceff9c57e84985
-gki-android13-5.10=d480b312d650601888550529695706f4a112e29e
-gki-android14-5.15=a293ab199ff84b7482d57ece06b4199411cd5c01
-gki-android14-6.1=f76b81f2a6bf98e4029cc0c823c054edbec29803
-gki-android15-6.6=f98f08223bbf469cc0a1542166383d253557fc32
-gki-android16-6.12=9b0b13f069673b9b07b713a5c66977de4d62b175
+gki-android12-5.10=6205b1e5c24710b3b07505a2e6984dbba7dcf6a6
+gki-android13-5.15=3bd8b4511c580bd4f956e301cc8841a7324202be
+gki-android13-5.10=90863ec500febf8f4cec9905ae0b16633917b3a5
+gki-android14-5.15=8479aeeb0d8ff96d605e73720e7315e17d262fb1
+gki-android14-6.1=795ea7abd1049927665d36935b546a13a9d04a4f
+gki-android15-6.6=27dd26e169d1ccec7b4d48bb2d157aaa90bb18a5
+gki-android16-6.12=936738f95f99304812a1a6056ee89a30edefb247
 
 # ==================== SukiSU 的 commit hash ====================
 # 仅当 custom=true 且使用 SukiSU 变体时生效
