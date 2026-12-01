@@ -8,6 +8,66 @@ permissions:
   actions: write
 
 on:
+  workflow_dispatch:
+    inputs:
+      kernelsu_branch:
+        description: "KSU 分支 (留空=main)"
+        required: false
+        type: string
+        default: ""
+      clean_build:
+        description: "清洁构建"
+        required: false
+        type: boolean
+        default: false
+      version:
+        required: false
+        type: string
+        default: ""
+      build_time:
+        required: false
+        type: string
+        default: ""
+      use_zram:
+        required: false
+        type: boolean
+        default: false
+      use_bbg:
+        required: false
+        type: boolean
+        default: false
+      use_rekernel:
+        required: false
+        type: boolean
+        default: false
+      cve_2026_43499_patch:
+        required: false
+        type: boolean
+        default: true
+      cancel_susfs:
+        required: false
+        type: boolean
+        default: false
+      droidspaces:
+        required: false
+        type: string
+        default: "off"
+      droidspaces_ntsync:
+        required: false
+        type: boolean
+        default: false
+      build_bypass:
+        required: false
+        type: boolean
+        default: false
+      use_kpn:
+        required: false
+        type: boolean
+        default: true
+      use_nomount:
+        required: false
+        type: boolean
+        default: false
   workflow_call:
     inputs:
       clean_build:
