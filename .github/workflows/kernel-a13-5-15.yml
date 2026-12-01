@@ -17,6 +17,12 @@ on:
         required: false
         type: string
         default: ""
+      android_version:
+        description: "Android KMI (android13 / android14，默认 android13)"
+        required: false
+        type: choice
+        options: [android13, android14]
+        default: android13
       clean_build:
         description: "清洁构建 (不集成 KernelSU、SUSFS 和可选补丁)"
         required: false
