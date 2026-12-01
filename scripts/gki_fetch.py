@@ -91,8 +91,12 @@ def try_fetch(url: str, attempts: int = 3) -> str | None:
     raise FetchError(f"failed to fetch {url}: {last_error}")
 
 
-def fetch_git_makefile(ref: str) -> str:
-    """Read one Makefile through Git when Gitiles and the mirror are unavailable."""
+def fetch_git_makefile(ref: str) -> str | None:
+    """Read one Makefile through Git when Gitiles and the mirror are unavailable.
+
+    返回 None 表示该 ref 存在但还没有 Makefile（典型的空占位分支，如
+    android13-5.15-2026-12 刚建好但内容未推送），不是错误。
+    """
     last_error: BaseException | None = None
     for attempt in range(1, 4):
         try:
@@ -111,7 +115,14 @@ def fetch_git_makefile(ref: str) -> str:
                     check=True, capture_output=True, text=True, timeout=120,
                 )
                 return result.stdout
-        except (OSError, subprocess.CalledProcessError, subprocess.TimeoutExpired) as error:
+        except subprocess.CalledProcessError as error:
+            detail = error.stderr or ""
+            if "does not exist" in detail or "exists on disk, but not in" in detail:
+                return None
+            last_error = error
+            if attempt < 3:
+                time.sleep(attempt * 2)
+        except (OSError, subprocess.TimeoutExpired) as error:
             last_error = error
             if attempt < 3:
                 time.sleep(attempt * 2)
