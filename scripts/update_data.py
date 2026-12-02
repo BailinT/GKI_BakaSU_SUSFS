@@ -62,7 +62,15 @@ def update_target(android_ver: str, kernel_ver: str,
                     continue
                 text = fetch_makefile(android_ver, kernel_ver, date, dep_cutoff)
                 if text is None:
-                    raise RuntimeError(f"monthly branch has no Makefile: {android_ver}-{kernel_ver}-{date}")
+                    # 分支存在但还没有 Makefile = 新月份的空占位分支（上游刚建好、
+                    # 内容未推送，如 android13-5.15-2026-12）。这不是致命错误：
+                    # 若已有旧数据就保留，否则跳过等下一轮上游填充后再抓。
+                    label = f"{android_ver}-{kernel_ver}-{date}"
+                    if current is not None:
+                        print(f"  [KEEP] 空占位分支，保留现有数据: {label}", file=sys.stderr)
+                    else:
+                        print(f"  [SKIP] 空占位分支，等待上游填充: {label}", file=sys.stderr)
+                    continue
             else:
                 text = fetch_tag_makefile(*release)
             ver = parse_version(text)
